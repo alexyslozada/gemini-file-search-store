@@ -23,8 +23,8 @@ type Config struct {
 func Load() (*Config, error) {
 	cfg := &Config{}
 
-	// Define flags
-	flag.StringVar(&cfg.APIKey, "api-key", os.Getenv("GEMINI_API_KEY"), "API Key de Gemini")
+	// Define flags - IMPORTANT: Don't use os.Getenv() here as it compiles the value into the binary
+	flag.StringVar(&cfg.APIKey, "api-key", "", "API Key de Gemini")
 	flag.StringVar(&cfg.FolderPath, "folder", "", "Carpeta con archivos Markdown")
 	flag.StringVar(&cfg.StoreName, "store-name", "markdown-knowledge-base", "Nombre del File Search Store")
 	flag.StringVar(&cfg.Query, "query", "", "Consulta directa (sin modo interactivo)")
@@ -32,6 +32,11 @@ func Load() (*Config, error) {
 	flag.BoolVar(&cfg.ReplaceDuplicates, "replace-duplicates", false, "Reemplazar archivos duplicados al subir")
 	flag.StringVar(&cfg.LogLevel, "log-level", "info", "Nivel de log (debug, info, warn, error)")
 	flag.Parse()
+
+	// Load from environment if not provided via flag
+	if cfg.APIKey == "" {
+		cfg.APIKey = os.Getenv("GEMINI_API_KEY")
+	}
 
 	// Validate configuration
 	if err := cfg.Validate(); err != nil {
